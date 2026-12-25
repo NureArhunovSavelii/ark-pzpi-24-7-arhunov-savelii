@@ -1,0 +1,23 @@
+✔ rental: 0 min (2.1967ms)
+✔ rental: 1 min (0.1971ms)
+✔ rental: 59 min (0.1106ms)
+✔ rental: 60 min (1.3846ms)
+✔ rental: 61 min (0.3676ms)
+✔ history: [] (0.2657ms)
+✔ history: ["Центр"] (0.1647ms)
+✔ history: ["Парк","Центр"] (0.1112ms)
+✔ history: ["Парк","Парк"] (0.0968ms)
+✔ history: ["Центр",""] (0.1513ms)
+✔ station: 0 of 0 (0.197ms)
+✔ station: 0 of 1 (0.0669ms)
+✔ station: 8 of 8 (0.0699ms)
+✔ station: 7 of 8 (0.0484ms)
+✔ station: 4 of 12 (0.0506ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 228.4684
