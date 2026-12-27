@@ -1,0 +1,21 @@
+digraph Sequence {
+ graph [rankdir=TB, bgcolor="white", fontname="Arial", pad=0.3, label="UML діаграма комунікації під час підтвердження візиту", labelloc=t];
+ node [shape=box, style="rounded,filled", fillcolor="#eff6ff", fontname="Arial"];
+ edge [fontname="Arial", fontsize=11];
+ client [label="Родич: HTTP-клієнт"];
+ guard [label="Контролер та перевірка ролі"];
+ service [label="Сервісна логіка"];
+ orm [label="TypeORM"];
+ db [label="PostgreSQL"];
+ client -> guard [label="1. POST /visits/{id}/review"];
+ guard -> service [label="2. Перевірений запит"];
+ service -> orm [label="3. Почати транзакцію"];
+ orm -> db [label="4. Заблокувати рядок візиту"];
+ db -> service [label="5. Поточний стан"];
+ service -> orm [label="6. Змінити статус, додати журнал"];
+ orm -> db [label="7. Зафіксувати транзакцію"];
+ db -> orm [label="8. Результат", style=dashed];
+ orm -> service [label="9. Результат", style=dashed];
+ service -> guard [label="10. Статус візиту", style=dashed];
+ guard -> client [label="11. HTTP-відповідь", style=dashed];
+}

@@ -1,0 +1,265 @@
+МІНІСТЕРСТВО ОСВІТИ І НАУКИ УКРАЇНИ
+Харківський національний університет радіоелектроніки
+ЗВІТ
+з лабораторної роботи № 2
+з дисципліни «Аналіз та рефакторинг коду
+програмного забезпечення»
+РОЗРОБКА БАЗИ ДАНИХ ДЛЯ СЕРВЕРНОЇ ЧАСТИНИ
+ПРОГРАМНОЇ СИСТЕМИ ТА ПРИКЛАДНОГО
+ПРОГРАМНОГО ІНТЕРФЕЙСУ (API)
+HomeCare Assist
+Виконав студент групи ПЗПІ-24-7
+Савелій Аргунов
+Харків 2026
+ЗМІСТ
+1  Мета роботи та будова системи  …  3
+2  Прецеденти серверної частини  …  4
+3  Логічна модель даних  …  5
+4  Фізична структура бази даних  …  6
+5  Специфікація REST API  …  7
+6  Взаємодія із клієнтами та базою даних  …  8
+7  Функціональне тестування  …  9
+8  Висновки та джерела  …  10
+У звіті використано скорочення API — прикладний програмний інтерфейс, БД
+— база даних, ORM — об’єктно-реляційне відображення, IoT — Інтернет
+речей, JWT — маркер автентифікації у форматі JSON Web Token.
+
+1 МЕТА РОБОТИ ТА БУДОВА СИСТЕМИ
+Мета роботи — розробити й перевірити базу даних та прикладний програмний
+інтерфейс сервера HomeCare Assist. Система має простежувати шлях від
+звернення по побутову допомогу до підтвердження виконаних завдань
+родичем.
+
+Тестовий клієнт відтворює звернення користувачів і пристрою. Контролери
+NestJS приймають JSON через локальний HTTP, перевіряють повноваження та
+структуру даних. Сервіс виконує операції через TypeORM. Межі компонентів
+наведено на рисунку 1.1.
+
+Рисунок 1.1 — Будова випробувального стенда
+Для кожного профілю створюється окремий каталог PostgreSQL. Програма
+звіряє шлях, користувача й назву бази. Початкову схему застосовують до
+порожньої БД. Автоматичну синхронізацію схеми вимкнено.
+
+2 ПРЕЦЕДЕНТИ СЕРВЕРНОЇ ЧАСТИНИ
+На рисунку 2.1 показано доступні дії. Родич планує візит і перевіряє результат.
+Доглядальник приймає запит, засвідчує прибуття й передає перелік робіт.
+Тестовий клієнт подій має окремий ключ.
+
+Рисунок 2.1 — UML-діаграма прецедентів сервера
+3 ЛОГІЧНА МОДЕЛЬ ДАНИХ
+Подія пристрою і запит допомоги є окремими сутностями. Температура та
+відкриття дверей не потребують призначення виконавця. Зв’язки наведено на
+рисунку 3.1.
+
+Рисунок 3.1 — ER-діаграма HomeCare Assist
+Запит може мати один візит. Кожний пункт робіт належить конкретному візиту.
+У журналі зберігаються дія, час, ідентифікатор об’єкта та, за наявності,
+виконавець. Для автоматичної події ідентифікатор користувача може бути
+порожнім.
+
+4 ФІЗИЧНА СТРУКТУРА БАЗИ ДАНИХ
+За каталогом PostgreSQL встановлено наявність семи таблиць, 19 обмежень і 12
+індексів. Структуру наведено на рисунку 4.1. Позначення PK і FK відповідають
+первинному й зовнішньому ключам.
+
+Рисунок 4.1 — Таблиці, поля та зв’язки PostgreSQL
+Унікальний індекс за deviceId та externalId розрізняє події різних пристроїв.
+Унікальні eventId у help_requests та requestId у visits обмежують кількість
+пов’язаних записів.
+
+5 СПЕЦИФІКАЦІЯ REST API
+Базовий шлях — /api. Для користувачів передбачено Authorization з маркером
+Bearer, для пристрою — заголовок x-device-token. У таблиці 5.1 наведено
+операції. А — адміністратор, Р — родич, Д — доглядальник.
+
+Таблиця 5.1 — Операції сервера
+Метод і шлях | Доступ | Призначення
+POST /auth/login | Усі | Вхід, видача JWT
+POST /devices | А | Створення пристрою
+GET /devices | А, Р | Список пристроїв
+POST /iot/events | Пристрій | Приймання події
+GET /iot/events | А, Р | Останні події
+GET /requests | А, Р, Д | Запити допомоги
+PATCH /requests/{id}/decision | Д | Прийняття або відмова
+POST /visits | А, Р | Планування візиту
+GET /visits | А, Р, Д | Доступні візити
+POST /visits/{id}/check-in | Д | Перевірка коду
+POST /visits/{id}/submit | Д | Передавання завдань
+POST /visits/{id}/review | А, Р | Оцінювання результату
+GET /journal | А, Р | Журнал дій
+GET /summaries | А, Р | Зведення за період
+Успішний POST повертає 201, GET і PATCH — 200. Помилки введення мають
+код 400, автентифікації — 401, доступу — 403, пошуку об’єкта — 404,
+конфлікту стану або даних — 409.
+
+У запиті події обов’язкові deviceId, eventId, type і happenedAt. Для
+TEMPERATURE потрібне числове temperatureC. Відповідь містить created,
+event та helpRequestId. Схеми запитів доступні у /docs-json. Приклади наведено
+у файлі docs/api.md.
+
+6 ВЗАЄМОДІЯ ІЗ КЛІЄНТАМИ ТА БАЗОЮ ДАНИХ
+Контролер передає дані події та окремий ключ пристрою сервісу. Загальна
+перевірка вхідної структури відхиляє зайві поля. У лістингу 6.1 наведено
+фрагмент контролера подій.
+
+Лістинг 6.1 — Приймання HTTP-запиту
+ 28   @Public() @Post('events') @ApiSecurity('device')
+ 29   @ApiOperation({ summary: 'Idempotent event ingest authenticated by registered
+    device token' })
+ 30   ingest(@Body() dto: EventDto, @Headers('x-device-token') token: string |
+    undefined) { return this.api.ingest(dto, token); }
+Кнопка породжує запит допомоги. Сервер зберігає подію, запис журналу та
+запит у межах однієї транзакції. У разі помилки запису транзакція відкочується.
+Фрагмент процедури наведено у лістингу 6.2.
+
+Лістинг 6.2 — Збереження події через TypeORM
+ 73         const event = await manager.getRepository(IoTEvent).save({
+ 74           deviceId: device.id, externalId: dto.eventId, type: dto.type,
+ 75           happenedAt: new Date(dto.happenedAt), temperatureC: dto.temperatureC
+    ?? null,
+ 76         });
+ 77         await this.log(manager, 'iot.event_received', event.id, null, {
+    deviceId: device.id, type: event.type });
+ 78         let helpRequestId: string | null = null;
+ 79         if (dto.type === 'HELP_BUTTON') {
+ 80           const request = await manager.getRepository(HelpRequest).save({
+ 81             deviceId: device.id, eventId: event.id, status: 'new', caregiverId:
+    null,
+ 82           });
+ 83           helpRequestId = request.id;
+ 84           await this.log(manager, 'request.created', request.id, null, {
+    sourceEventId: event.id });
+ 85         }
+Повторне передавання з тим самим ключем перевіряється за типом, часом і
+температурою. Для незмінних даних сервіс повертає попередній ідентифікатор
+запиту. За одночасного надходження повідомлень унікальність додатково
+контролює PostgreSQL.
+
+7 ФУНКЦІОНАЛЬНЕ ТЕСТУВАННЯ
+На Windows використано Node.js 24.16.0 та PostgreSQL 16.16. Початкова
+компіляція виявила чотири помилки TS2339 через відмінність подання типу
+події. Після узгодження типів DTO і сутності команда npm run build
+завершилася успішно. Запущено скомпільований сервер.
+
+У тестовому профілі audit01 виконано 26 перевірок. Клієнт звернувся до всіх 14
+операцій, отриманих із документа OpenAPI. Вхід під трьома ролями успішний.
+Звернення до журналу без маркера повернуло 401, спроба доглядальника
+створити пристрій — 403.
+
+Натискання кнопки створило один запит допомоги. Повторне передавання
+повернуло той самий ідентифікатор. Два одночасні запити для одного
+вимірювання температури дали один новий запис. Зміна температури, типу або
+часу зі збереженням ключа спричинила конфлікт 409. Порожнє значення
+температури відхилено з кодом 400.
+
+Після прийняття запиту родич створив візит. Неправильний код відхилено з
+кодом 400. Після правильної перевірки доглядальник передав два пункти робіт.
+Родич підтвердив результат. У журналі знайдено visit.confirmed, а зведення
+показало два виконані пункти з двох.
+
+Запит scripts/check.sql поєднав таблиці пристроїв, подій, запитів і візитів. Для
+HELP_BUTTON отримано completed та confirmed, для DOOR_OPEN і
+TEMPERATURE (22,6 °C) пов’язані запити відсутні. Після перезапуску
+збережено ті самі ідентифікатори події та запиту.
+
+Подія   27565fb5-20a0-485c-b042-2d73380d89f0
+Запит   0498b35d-0fd4-4856-9a35-1d938bc86eb6
+8 ВИСНОВКИ ТА ДЖЕРЕЛА
+Розроблено та перевірено базу даних і REST API для обліку домашнього
+догляду. Простежено зв’язок одного звернення з плануванням візиту, двома
+виконаними завданнями й підтвердженням родича. Результати читання через
+API зіставлено з даними PostgreSQL.
+
+Межі перевірки визначає локальний стенд одного умовного дому. Події
+передавав програмний HTTP-клієнт. Перевірено відповідність коду візиту на
+сервері. Фізичне зчитування камерою, робота плати ESP32, захищений
+зовнішній канал, мобільна синхронізація та окремі інтерфейси користувачів
+залишаються поза проведеним випробуванням.
+
+Зведення формує шаблон deterministic_template з підтверджених записів.
+Параметр isLLMGenerated має значення false. Застосування мовної моделі не
+перевірялося.
+
+Відеозапис функціонального тестування
+Посилання на YouTube
+
+https://youtu.be/NcHBOOYQzS4
+Перелік джерел посилання
+1. Методичні вказівки до лабораторних робіт з дисципліни «Аналіз та
+рефакторинг коду програмного забезпечення». Загальні вимоги та лабораторна
+робота № 2.
+
+2. Arhunov S. Vision and Scope for HomeCare Assist. Version 1.0. 16.10.2026.
+Розділи 2.2, 3.1 та 4.3.
+
+3. HomeCare Assist. Вихідні тексти серверної частини, специфікація OpenAPI та
+опис схеми PostgreSQL. Файли src/service.ts, src/controllers.ts, docs/openapi.json,
+docs/schema.json.
+
+
+Додатковий текстовий опис рисунка 4.1
+devices.id uuid nullable=NO
+devices.name character varying nullable=NO
+devices.tokenHash character varying nullable=NO
+devices.active boolean nullable=NO
+devices.createdAt timestamp without time zone nullable=NO
+help_requests.id uuid nullable=NO
+help_requests.deviceId uuid nullable=NO
+help_requests.eventId uuid nullable=NO
+help_requests.status character varying nullable=NO
+help_requests.caregiverId uuid nullable=YES
+help_requests.createdAt timestamp without time zone nullable=NO
+help_requests.updatedAt timestamp without time zone nullable=NO
+iot_events.id uuid nullable=NO
+iot_events.deviceId uuid nullable=NO
+iot_events.externalId character varying nullable=NO
+iot_events.type character varying nullable=NO
+iot_events.temperatureC double precision nullable=YES
+iot_events.happenedAt timestamp with time zone nullable=NO
+iot_events.receivedAt timestamp without time zone nullable=NO
+journal_entries.id uuid nullable=NO
+journal_entries.action character varying nullable=NO
+journal_entries.entityId uuid nullable=NO
+journal_entries.actorId uuid nullable=YES
+journal_entries.details jsonb nullable=NO
+journal_entries.createdAt timestamp without time zone nullable=NO
+users.id uuid nullable=NO
+users.email character varying nullable=NO
+users.name character varying nullable=NO
+users.passwordHash character varying nullable=NO
+users.role character varying nullable=NO
+users.createdAt timestamp without time zone nullable=NO
+visit_tasks.id uuid nullable=NO
+visit_tasks.visitId uuid nullable=NO
+visit_tasks.title character varying nullable=NO
+visit_tasks.done boolean nullable=NO
+visits.id uuid nullable=NO
+visits.requestId uuid nullable=NO
+visits.caregiverId uuid nullable=NO
+visits.scheduledAt timestamp with time zone nullable=NO
+visits.qrCodeHash character varying nullable=NO
+visits.status character varying nullable=NO
+visits.arrivedAt timestamp with time zone nullable=YES
+visits.submittedAt timestamp with time zone nullable=YES
+visits.confirmedAt timestamp with time zone nullable=YES
+visits.reviewerComment text nullable=YES
+visits.createdAt timestamp without time zone nullable=NO
+users PRIMARY KEY (id)
+users UNIQUE (email)
+devices PRIMARY KEY (id)
+iot_events PRIMARY KEY (id)
+help_requests PRIMARY KEY (id)
+help_requests UNIQUE ("eventId")
+visits PRIMARY KEY (id)
+visits UNIQUE ("requestId")
+visits UNIQUE ("qrCodeHash")
+visit_tasks PRIMARY KEY (id)
+journal_entries PRIMARY KEY (id)
+iot_events FOREIGN KEY ("deviceId") REFERENCES devices(id) ON DELETE RESTRICT
+help_requests FOREIGN KEY ("deviceId") REFERENCES devices(id) ON DELETE RESTRICT
+help_requests FOREIGN KEY ("eventId") REFERENCES iot_events(id) ON DELETE RESTRICT
+help_requests FOREIGN KEY ("caregiverId") REFERENCES users(id) ON DELETE SET NULL
+visits FOREIGN KEY ("requestId") REFERENCES help_requests(id) ON DELETE RESTRICT
+visits FOREIGN KEY ("caregiverId") REFERENCES users(id) ON DELETE RESTRICT
+visit_tasks FOREIGN KEY ("visitId") REFERENCES visits(id) ON DELETE CASCADE
+journal_entries FOREIGN KEY ("actorId") REFERENCES users(id) ON DELETE SET NULL

@@ -1,0 +1,20 @@
+digraph ER {
+  graph [rankdir=TB, fontname="DejaVu Sans", bgcolor="white", pad=0.38, nodesep=0.38, ranksep=0.53, labelloc=t, label="ER-діаграма (логічна модель)", fontsize=20, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#EFF5FC", fontname="DejaVu Sans", color="#608CB8", fontsize=12, margin="0.20,0.16"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#45627D", arrowsize=0.8];
+  users [label="Користувач\nUSER"];
+  devices [label="Пристрій\nDEVICE"];
+  events [label="Подія\nIOT_EVENT"];
+  requests [label="Запит допомоги\nHELP_REQUEST"];
+  visits [label="Візит\nVISIT"];
+  tasks [label="Пункт чеклиста\nVISIT_TASK"];
+  journal [label="Запис журналу\nJOURNAL_ENTRY"];
+  devices -> events [label="1 : N"];
+  devices -> requests [label="1 : N"];
+  events -> requests [label="1 : 0..1"];
+  users -> requests [label="1 : N\nвиконавець"];
+  requests -> visits [label="1 : 0..1"];
+  users -> visits [label="1 : N"];
+  visits -> tasks [label="1 : N"];
+  users -> journal [label="1 : N\nініціатор"];
+}

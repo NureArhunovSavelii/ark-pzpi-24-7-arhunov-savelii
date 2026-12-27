@@ -1,0 +1,23 @@
+digraph IoTUseCases {
+ graph [rankdir=LR, bgcolor="white", fontname="Arial", pad=0.3];
+ node [fontname="Arial", fontsize=12];
+ edge [dir=none];
+ user [shape=plaintext, label="Користувач"];
+ admin [shape=plaintext, label="Адміністратор"];
+ server [shape=plaintext, label="Сервер HomeCare"];
+ subgraph cluster_iot {
+  label="Програмний симулятор IoT-клієнта";
+  fontname="Arial"; style="rounded"; color="#50759c";
+  node [shape=ellipse, style=filled, fillcolor="#eef5fc"];
+  settings [label="Змінити параметри"];
+  button [label="Імітувати кнопку"];
+  door [label="Імітувати двері"];
+  temperature [label="Обробити температуру"];
+  network [label="Керувати зв'язком"];
+  buffer [label="Зберегти і повторити подію"];
+  state [label="Переглянути стан"];
+ }
+ user -> button; user -> door; user -> temperature; user -> state;
+ admin -> settings; admin -> network; admin -> state;
+ server -> buffer;
+}

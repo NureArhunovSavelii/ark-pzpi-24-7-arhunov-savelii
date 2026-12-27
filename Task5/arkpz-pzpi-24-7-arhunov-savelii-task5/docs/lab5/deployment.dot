@@ -1,0 +1,24 @@
+digraph Deployment {
+ graph [rankdir=LR, bgcolor="white", fontname="Arial", pad=0.3];
+ node [fontname="Arial", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef5fc"];
+ edge [fontname="Arial", fontsize=10];
+ subgraph cluster_host {
+  label="Один комп'ютер Windows, окремий тестовий профіль";
+  fontname="Arial"; style="rounded";
+  iot [label="Симулятор IoT\nкнопка, двері, температура\nлокальна черга"];
+  caregiver [label="Консоль доглядальника\nлокальна черга чеклиста"];
+  family [label="Консоль родича"];
+  admin [label="Консоль адміністратора"];
+  api [label="NestJS REST API\n127.0.0.1, HTTPS"];
+  db [label="PostgreSQL 16\nокремий каталог даних"];
+  files [label="Профіль .lab\nCA, черги, передача коду"];
+  iot -> api [label="HTTPS + ключ"];
+  caregiver -> api [label="HTTPS + JWT"];
+  family -> api [label="HTTPS + JWT"];
+  admin -> api [label="HTTPS + JWT"];
+  api -> db [label="TypeORM"];
+  iot -> files [label="стан"];
+  caregiver -> files [label="стан"];
+  family -> files [label="код візиту"];
+ }
+}

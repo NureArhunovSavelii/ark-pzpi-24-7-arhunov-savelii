@@ -1,0 +1,26 @@
+digraph Activity {
+ graph [rankdir=TB, bgcolor="white", fontname="Arial", pad=0.3];
+ node [fontname="Arial", fontsize=12, shape=box, style="rounded,filled", fillcolor="#eff6ff"];
+ edge [fontname="Arial", fontsize=10];
+ start [shape=circle, label="", width=0.2, fillcolor="#111827"];
+ receive [label="Отримати подію та перевірити ключ"];
+ duplicate [shape=diamond, label="Повтор?"];
+ receipt [label="Повернути попередній результат"];
+ request [label="Транзакція: подія, запит, сповіщення"];
+ visit [label="Прийняти запит і створити візит"];
+ submit [label="Перевірити код і зберегти редакцію"];
+ review [shape=diamond, label="Родич підтвердив?"];
+ rejected [label="Відхилено із зауваженням"];
+ reopen [label="Відкрити для виправлення"];
+ confirmed [label="Підтверджено; запит завершено"];
+ summary [label="Обчислити частку виконаних завдань"];
+ end [shape=doublecircle, label="", width=0.2];
+ start -> receive -> duplicate;
+ duplicate -> receipt [label="так"];
+ duplicate -> request [label="ні"];
+ request -> visit -> submit -> review;
+ review -> rejected [label="ні"];
+ rejected -> reopen -> submit;
+ review -> confirmed [label="так"];
+ confirmed -> summary -> end;
+}

@@ -1,0 +1,34 @@
+ digraph Usecases {
+  graph [rankdir=LR, fontname="DejaVu Sans", bgcolor="white", pad=0.35, nodesep=0.23, ranksep=0.8, splines=true, labelloc=t, label="UML-діаграма прецедентів серверної частини", fontsize=20];
+  node [fontname="DejaVu Sans", fontsize=11];
+  edge [dir=none, color="#526B86", penwidth=1.2];
+  admin [shape=plaintext, label="Адміністратор"];
+  device [shape=plaintext, label="Клієнт подій"];
+  family [shape=plaintext, label="Родич"];
+  caregiver [shape=plaintext, label="Доглядальник"];
+  subgraph cluster_system {
+    label="HomeCare Assist — Backend API";
+    fontname="DejaVu Sans"; fontsize=13; color="#B2C5DE"; style="rounded";
+    node [shape=ellipse, style=filled, fillcolor="#EEF5FC", color="#6D9AC9", margin="0.15,0.09"];
+    login [label="Авторизуватися"];
+    register [label="Зареєструвати пристрій"];
+    receive [label="Прийняти IoT-подію"];
+    prevent [label="Запобігти дублюванню"];
+    reviewReq [label="Переглянути запити"];
+    accept [label="Прийняти / відхилити запит"];
+    schedule [label="Запланувати візит"];
+    scan [label="Перевірити QR-код"];
+    checklist [label="Зберегти чеклист"];
+    confirm [label="Оцінити результат візиту"];
+    journal [label="Переглянути журнал"];
+    summary [label="Сформувати зведення"];
+  browse [shape=ellipse,label="Переглянути пристрої та події"];
+  visits [shape=ellipse,label="Переглянути візити"];
+  }
+  admin -> browse; family -> browse; admin -> visits; family -> visits; caregiver -> visits;
+  admin -> schedule; admin -> confirm; admin -> summary; admin -> journal; admin -> reviewReq;
+  admin -> login; admin -> register;
+  device -> receive; device -> prevent;
+  family -> login; family -> reviewReq; family -> schedule; family -> confirm; family -> journal; family -> summary;
+  caregiver -> login; caregiver -> reviewReq; caregiver -> accept; caregiver -> scan; caregiver -> checklist;
+}

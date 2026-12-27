@@ -1,0 +1,16 @@
+digraph Architecture {
+  graph [rankdir=TB, fontname="DejaVu Sans", bgcolor="white", pad=0.25, nodesep=0.48, ranksep=0.75, labelloc=t, label="Архітектура HomeCare Assist (ЛР №2)", fontsize=20];
+  node [shape=box, style="rounded,filled", fillcolor="#F0F5FC", color="#4977A9", penwidth=1.4, fontname="DejaVu Sans", fontsize=12, margin="0.20,0.14"];
+  edge [color="#50677F", arrowsize=0.8, fontname="DejaVu Sans", fontsize=10];
+  esp [label="HTTP-клієнт подій\n(кнопка, геркон, температура)"];
+  web [label="HTTP-клієнт\n(родич, адміністратор)"];
+  mobile [label="HTTP-клієнт\n(доглядальник)"];
+  api [label="NestJS REST API\nJWT + токен пристрою", fillcolor="#D9E9FA"];
+  logic [label="Сервісна логіка\nзапити, візити, QR, журнал"];
+  db [label="PostgreSQL\n7 таблиць", fillcolor="#E1F2E7", color="#4B946A"];
+  esp -> api [label="HTTP JSON"];
+  web -> api [label="HTTP JWT"];
+  mobile -> api [label="HTTP JWT"];
+  api -> logic;
+  logic -> db [label="TypeORM"];
+}

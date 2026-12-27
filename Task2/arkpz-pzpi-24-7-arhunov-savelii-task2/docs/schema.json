@@ -1,0 +1,396 @@
+{
+  "columns": [
+    {
+      "table_name": "devices",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "devices",
+      "column_name": "name",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "devices",
+      "column_name": "tokenHash",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "devices",
+      "column_name": "active",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "devices",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "help_requests",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "help_requests",
+      "column_name": "deviceId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "help_requests",
+      "column_name": "eventId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "help_requests",
+      "column_name": "status",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "help_requests",
+      "column_name": "caregiverId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "help_requests",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "help_requests",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "iot_events",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "iot_events",
+      "column_name": "deviceId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "iot_events",
+      "column_name": "externalId",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "iot_events",
+      "column_name": "type",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "iot_events",
+      "column_name": "temperatureC",
+      "data_type": "double precision",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "iot_events",
+      "column_name": "happenedAt",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "iot_events",
+      "column_name": "receivedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "journal_entries",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "journal_entries",
+      "column_name": "action",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "journal_entries",
+      "column_name": "entityId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "journal_entries",
+      "column_name": "actorId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "journal_entries",
+      "column_name": "details",
+      "data_type": "jsonb",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "journal_entries",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "users",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "users",
+      "column_name": "email",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "users",
+      "column_name": "name",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "users",
+      "column_name": "passwordHash",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "users",
+      "column_name": "role",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "users",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "visit_tasks",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "visit_tasks",
+      "column_name": "visitId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "visit_tasks",
+      "column_name": "title",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "visit_tasks",
+      "column_name": "done",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "visits",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "visits",
+      "column_name": "requestId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "visits",
+      "column_name": "caregiverId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "visits",
+      "column_name": "scheduledAt",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "visits",
+      "column_name": "qrCodeHash",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "visits",
+      "column_name": "status",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "visits",
+      "column_name": "arrivedAt",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "visits",
+      "column_name": "submittedAt",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "visits",
+      "column_name": "confirmedAt",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "visits",
+      "column_name": "reviewerComment",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "visits",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    }
+  ],
+  "keys": [
+    {
+      "relation": "users",
+      "rule": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "users",
+      "rule": "UNIQUE (email)"
+    },
+    {
+      "relation": "devices",
+      "rule": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "iot_events",
+      "rule": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "help_requests",
+      "rule": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "help_requests",
+      "rule": "UNIQUE (\"eventId\")"
+    },
+    {
+      "relation": "visits",
+      "rule": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "visits",
+      "rule": "UNIQUE (\"requestId\")"
+    },
+    {
+      "relation": "visits",
+      "rule": "UNIQUE (\"qrCodeHash\")"
+    },
+    {
+      "relation": "visit_tasks",
+      "rule": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "journal_entries",
+      "rule": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "iot_events",
+      "rule": "FOREIGN KEY (\"deviceId\") REFERENCES devices(id) ON DELETE RESTRICT"
+    },
+    {
+      "relation": "help_requests",
+      "rule": "FOREIGN KEY (\"deviceId\") REFERENCES devices(id) ON DELETE RESTRICT"
+    },
+    {
+      "relation": "help_requests",
+      "rule": "FOREIGN KEY (\"eventId\") REFERENCES iot_events(id) ON DELETE RESTRICT"
+    },
+    {
+      "relation": "help_requests",
+      "rule": "FOREIGN KEY (\"caregiverId\") REFERENCES users(id) ON DELETE SET NULL"
+    },
+    {
+      "relation": "visits",
+      "rule": "FOREIGN KEY (\"requestId\") REFERENCES help_requests(id) ON DELETE RESTRICT"
+    },
+    {
+      "relation": "visits",
+      "rule": "FOREIGN KEY (\"caregiverId\") REFERENCES users(id) ON DELETE RESTRICT"
+    },
+    {
+      "relation": "visit_tasks",
+      "rule": "FOREIGN KEY (\"visitId\") REFERENCES visits(id) ON DELETE CASCADE"
+    },
+    {
+      "relation": "journal_entries",
+      "rule": "FOREIGN KEY (\"actorId\") REFERENCES users(id) ON DELETE SET NULL"
+    }
+  ],
+  "indexes": [
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"PK_a3ffb1c0c8416b9fc6f907b7433\" ON public.users USING btree (id)"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"UQ_97672ac88f789774dd47f7c8be3\" ON public.users USING btree (email)"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"PK_b1514758245c12daf43486dd1f0\" ON public.devices USING btree (id)"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"PK_ad7147463729cf4402a92853f7b\" ON public.iot_events USING btree (id)"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"IDX_ff38bbfcfaec0dc009ac87c57c\" ON public.iot_events USING btree (\"deviceId\", \"externalId\")"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"PK_2990700cfcb0ce6fbdd7b3d532f\" ON public.help_requests USING btree (id)"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"UQ_a4cebfe38010b8c353d3e454eb3\" ON public.help_requests USING btree (\"eventId\")"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"PK_0b0b322289a41015c6ea4e8bf30\" ON public.visits USING btree (id)"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"UQ_a24883dd0a6e1d5572c545274eb\" ON public.visits USING btree (\"requestId\")"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"UQ_458ffc30eec557743ad5d36bf03\" ON public.visits USING btree (\"qrCodeHash\")"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"PK_7316373f86dda066c5ec77af250\" ON public.visit_tasks USING btree (id)"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX \"PK_a70368e64230434457c8d007ab3\" ON public.journal_entries USING btree (id)"
+    }
+  ]
+}

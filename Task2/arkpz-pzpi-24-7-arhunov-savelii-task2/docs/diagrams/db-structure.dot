@@ -1,0 +1,14 @@
+digraph DBSchema {
+  graph [rankdir=TB, fontname="DejaVu Sans", bgcolor="white", pad=0.3, nodesep=0.35, ranksep=0.5, labelloc=t, label="Фізична структура бази даних PostgreSQL", fontsize=18, splines=polyline];
+  node [shape=record, style="filled", fillcolor="#F2F7FD", color="#5A84A5", fontname="DejaVu Sans", fontsize=10, margin="0.08,0.08"];
+  edge [color="#617D92", arrowsize=0.7];
+  users [label="{users|id: uuid PK\lemail: varchar UNIQUE\lname: varchar\lpasswordHash: varchar\lrole: varchar\lcreatedAt: timestamp\l}"];
+  devices [label="{devices|id: uuid PK\lname: varchar\ltokenHash: varchar\lactive: boolean\lcreatedAt: timestamp\l}"];
+  events [label="{iot_events|id: uuid PK\ldeviceId: uuid FK\lexternalId: varchar\ltype: varchar\ltemperatureC: double precision NULL\lhappenedAt: timestamptz\lreceivedAt: timestamp\lUNIQUE(deviceId, externalId)\l}"];
+  requests [label="{help_requests|id: uuid PK\ldeviceId: uuid FK\leventId: uuid FK UNIQUE\lstatus: varchar\lcaregiverId: uuid FK NULL\lcreatedAt, updatedAt: timestamp\l}"];
+  visits [label="{visits|id: uuid PK\lrequestId: uuid FK UNIQUE\lcaregiverId: uuid FK\lscheduledAt: timestamptz\lqrCodeHash: varchar UNIQUE\lstatus: varchar\larrivedAt, submittedAt, confirmedAt: timestamptz NULL\lreviewerComment: text NULL\lcreatedAt: timestamp\l}"];
+  tasks [label="{visit_tasks|id: uuid PK\lvisitId: uuid FK\ltitle: varchar\ldone: boolean\l}"];
+  journal [label="{journal_entries|id: uuid PK\laction: varchar\lentityId: uuid (generic ID)\lactorId: uuid FK NULL\ldetails: jsonb\lcreatedAt: timestamp\l}"];
+  devices -> events; devices -> requests; events -> requests;
+  users -> requests; users -> visits; requests -> visits; visits -> tasks; users -> journal;
+}

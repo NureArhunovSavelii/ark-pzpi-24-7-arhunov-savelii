@@ -1,0 +1,30 @@
+digraph IoTActivity {
+ graph [rankdir=TB, bgcolor="white", fontname="Arial", pad=0.3];
+ node [shape=box, style="rounded,filled", fillcolor="#eef5fc", fontname="Arial", fontsize=11];
+ edge [fontname="Arial", fontsize=10];
+ start [shape=circle, label="", width=0.2, fillcolor="#111827"];
+ settings [label="Завантажити та перевірити налаштування"];
+ input [label="Отримати модельований сигнал"];
+ math [label="Дребезг, перехід дверей або середнє"];
+ capacity [shape=diamond, label="Є місце в черзі?"];
+ persist [label="Зберегти подію з постійним ID"];
+ full [label="Повідомити про повну чергу"];
+ network [shape=diamond, label="Зв'язок увімкнено?"];
+ send [label="Надіслати HTTPS з перевіркою CA"];
+ response [shape=diamond, label="Підтвердження?"];
+ remove [label="Зберегти чергу без цієї події"];
+ keep [label="Залишити подію для повтору"];
+ bad [label="Зберегти з причиною блокування"];
+ end [shape=doublecircle, label="", width=0.2];
+ start -> settings -> input -> math -> capacity;
+ capacity -> full [label="ні"];
+ capacity -> persist [label="так"];
+ persist -> network;
+ network -> keep [label="ні"];
+ network -> send [label="так"];
+ send -> response;
+ response -> remove [label="201, ID збігається"];
+ response -> keep [label="немає відповіді / 5xx"];
+ response -> bad [label="400, 401, 403, 409"];
+ remove -> end; keep -> end; bad -> end; full -> end;
+}
